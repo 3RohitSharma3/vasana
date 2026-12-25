@@ -29,6 +29,12 @@
     safety: { name: 'the Careful One', slip: "You check the bolts at dusk, and your hands shake too much to close them. Someone has to come and lock the house around you." }
   };
 
+  S.count = { 29: 'twenty-nine', 47: 'forty-seven' };
+
+  // one body's work, and one soul's habit
+  S.trades = ["baker", "smith", "weaver", "midwife", "ferry hand", "letter writer", "beekeeper", "bone-setter", "night watch", "tinker", "goatherd", "mapmaker", "well digger", "gravedigger", "kite maker", "puppet player", "tax clerk", "soldier, come home", "dyer", "thatcher", "rope maker", "eel catcher", "storyteller", "teacher", "barber", "lamplighter", "juggler", "candle maker", "locksmith", "cloth trader", "cook", "gardener", "stargazer", "clock mender", "interpreter", "boat builder", "bell ringer", "shepherd", "cheese maker", "piper", "stonecutter", "innkeeper", "herb seller", "glass blower", "cobbler", "fiddler"];
+  S.habits = ["Hums the same four notes", "Gives away the last bite", "Counts stairs under {his} breath", "Always late, always sorry", "Laughs before the joke is over", "Can't pass a dog", "Never sits with {his} back to a door", "Keeps string", "Asks the question everyone was avoiding", "Talks to plants", "Remembers every birthday but {his} own", "Whistles when frightened", "Folds things small", "Starts sentences in the middle", "Cries at weddings, and only there", "Cheats at games, and tells you", "Stands on one leg to think", "Smells everything first", "Believes any story once", "Carries a stone in one pocket", "Gets the words of songs wrong", "Is kind when nobody is looking", "Rubs one eyebrow before lying", "Walks on the edges of things", "Feeds birds out of {his} own bowl", "Says goodbye three times", "Sleeps through storms", "Draws in the dust with a toe", "Wins arguments and regrets it", "Answers questions with a question", "Lends, and forgets", "Borrows, and forgets", "Sings to babies in a very low voice", "Has to touch the water", "Wakes before everybody", "Sorts beans by colour", "Tells the truth at the wrong time", "Waves at boats", "Peels fruit in one long ribbon", "Can't bear a crooked picture", "Collects feathers", "Names every goat", "Mends what isn't broken", "Looks up at every bell", "Takes the longer road", "Never finishes a cup of tea", "Knows when it will snow", "Thanks the door for opening"];
+
   // ---------- the five desires ----------
   S.encounters = [
     // to have
@@ -209,7 +215,92 @@
       manas: 'Boats sink.', ego: "I'm a sensible person.", mem: 'an empty seat in a boat',
       a: { l: 'Tell everyone the boat is unsafe', s: "You're so convincing that nobody goes, and {n} sells the boat. You sleep in your own bed, as you will every night.", deed: 'betray', did: "talked {n} out of the river", w: 1.5 },
       b: { l: "Say 'maybe next year'", s: "You say it for eleven years. It becomes a thing you both say." },
-      c: { l: 'Get in', s: "It does shine. Every stroke of the oar is green fire. You are wet, lost and hungry, and nothing is wrong anywhere.", by: -11 } }
+      c: { l: 'Get in', s: "It does shine. Every stroke of the oar is green fire. You are wet, lost and hungry, and nothing is wrong anywhere.", by: -11 } },
+
+    // ---------- at the crossing: the inn, the bridge, the well, the hill ----------
+    { k: 'w_cakes', d: 'wealth', pl: 'shrine', who: 'child', ages: [5, 15], call: 'Someone has left honey cakes at the hill shrine.',
+      text: "Someone has left honey cakes at the hill shrine. {n} has been told to guard them. {He} has never wanted anything so much in {his} life, and neither have you.",
+      manas: 'Honey. Honey. Honey.', ego: "I'd only be tidying up.", mem: 'honey cakes on a cold stone',
+      a: { l: 'Tell {him} someone is calling {him}', s: "There are five. The fifth isn't as good as the first. {n} gets the blame, and a red ear.", deed: 'cheat', did: "sent {n} away and ate the cakes {he} was guarding", w: 1.4 },
+      b: { l: 'Hold your breath and walk past', s: "You get as far as the bend. You can still smell them from there. You can still smell them at bedtime." },
+      c: { l: 'Help {him} guard them', s: "You guard them from wasps, a goat, and each other. At sunset the keeper gives you one each, and looks surprised at how slowly you eat it.", deed: 'share', did: "stood guard with {n} over the honey cakes", w: 1.2 } },
+
+    { k: 'w_mule', d: 'wealth', pl: 'inn', who: 'adult', ages: [16, 75], call: '{n} is asleep at the inn, with a bag open.',
+      text: "{n} is on {his} way to buy a mule. {He} has fallen asleep at the inn with {his} savings open on the table, and is talking in {his} sleep about the mule.",
+      manas: 'Just the ones on top.', ego: "I'm teaching {him} to be careful.", mem: 'an open bag on an inn table',
+      a: { l: "Take what won't be missed", s: "All of it is missed. {He} counts it aloud in the morning, four times, and buys no mule. You see {him} all that winter, carrying wood on {his} own back.", deed: 'cheat', did: "took a handful from {n}'s bag while {he} slept", w: 2.4, coin: 2 },
+      b: { l: 'Move to another table', s: "You sit with your back to it. You could swear you can hear it breathing." },
+      c: { l: 'Tie the bag shut and put it under {his} head', s: "'Good mule,' says {n}, and pats your hand. You have to go outside to laugh. There are a great many stars out there, and none of them is for sale.", deed: 'share', did: "tied up {n}'s savings and put them under {his} head" } },
+
+    { k: 'w_ring', d: 'wealth', pl: 'bridge', who: 'adult', ages: [20, 75], call: '{n} is selling a green ring on the bridge.',
+      text: "{n} stops you on the bridge. {He} has a ring to sell, a green one, for a week's bread. {He} thinks it's glass. You hold it up and look at the river through it, and it isn't glass.",
+      manas: 'Pay. Pay now. Before {he} looks again.', ego: "{He} named the price. I didn't.", mem: 'the river, seen through a green stone',
+      a: { l: "Pay the week's bread, quickly", s: "You don't run until you're off the bridge. It's a wonderful green. You can't show it to anyone, so you look at it by yourself, at night, with the door shut.", deed: 'cheat', did: "bought {n}'s emerald for a week's bread", w: 2.6, coin: 3 },
+      b: { l: "Say you don't need a ring", s: "{He} has sold it to someone else by noon. You go on seeing that green for the rest of your life, in leaves mostly." },
+      c: { l: 'Hold it up again, and let {him} look', s: "You both look at the river through it, and then at each other. {n} sits down on the planks. You've never given anybody so much, and it wasn't even yours.", deed: 'share', did: "told {n} that {his} glass ring was an emerald", w: 2 } },
+
+    { k: 'l_well', d: 'love', pl: 'well', who: 'adult', ages: [17, 75], call: '{n} is at the well, and has news.',
+      text: "{n} tells you things at the well that {he} tells no one else. You've always liked that. Today {he} is so happy that the bucket is going everywhere, and it turns out {he} has told somebody else first.",
+      manas: 'Who? Who first?', ego: "After everything I've listened to.", mem: 'hearing it second, at the well',
+      a: { l: 'Say one small thing about that somebody', s: "It's a very small thing. It goes in like a splinter. By summer {n} tells you everything again, and there is rather less of it.", deed: 'betray', did: "talked {n} out of a friend, at the well", w: 2.2 },
+      b: { l: 'Say how glad you are', s: "You say it very brightly. When you get home you find that you've carried the bucket all the way back empty." },
+      c: { l: 'Ask to hear it all again', s: "{n} tells it with both hands. The water goes all over your feet. It's the best thing you've heard this year, and you aren't in it anywhere.", deed: 'stay', did: "asked {n} to tell you the good news twice", w: 1.4 } },
+
+    { k: 'l_dance', d: 'love', pl: 'inn', who: 'adult', ages: [17, 70], call: 'There is a fiddler at the inn, from somewhere with mountains.',
+      text: "There's a fiddler at the inn, from somewhere with mountains. {n}, who can't dance, is holding out a hand to you. Across the room is the one they're all looking at, who can.",
+      manas: "Over there. Look over there.", ego: "What will they think, if I'm seen with {him}?", mem: 'a hand held out, and a fiddle',
+      a: { l: 'Pretend you never saw the hand', s: "You dance with the one they're all looking at. They all look. When you think of it later, what you see is {n}, scratching {his} ear with the hand, as if that had been what it was up there for.", deed: 'betray', did: "left {n} standing with a hand held out", w: 1.8, standing: 1 },
+      b: { l: 'Say that your foot hurts', s: "You sit all evening with your foot up. It really was a very good fiddler." },
+      c: { l: 'Dance, badly, with {n}', s: "You go round the wrong way. You take down a bench, and a man from the coast. {n} is laughing so hard that {he} has to be steered.", deed: 'stay', did: "danced all night with {n}, who couldn't", w: 1.4 } },
+
+    { k: 'r_jump', d: 'respect', pl: 'bridge', who: 'child', ages: [5, 15], call: 'Everybody is jumping off the bridge.',
+      text: "Everybody has jumped off the bridge except {n}, who is standing on the rail with {his} toes curled over. They're all chanting. You have jumped already. You were magnificent.",
+      manas: 'Jump! Jump! Jump!', ego: 'I went first. Did everyone see me go first?', mem: 'toes curled over the rail of the bridge',
+      a: { l: 'Chant louder', s: "{n} jumps. {He} comes up with a red face, and says it's only the water. Everyone looks at {him} for a moment, and then nobody is looking at you.", deed: 'shame', did: "chanted at {n} until {he} jumped", w: 1.5 },
+      b: { l: 'Go and find a stick to look at', s: "It's quite a good stick. Behind you the chanting stops, and you don't turn round to see why." },
+      c: { l: 'Climb up beside {him}, and climb down with {him}', s: "'It's boring anyway,' you announce. The two of you walk off along the bank with enormous dignity, and one sandal between you.", deed: 'honour', did: "climbed down from the bridge rail beside {n}", w: 1.4 } },
+
+    { k: 'r_bell', d: 'respect', pl: 'shrine', who: 'adult', ages: [17, 75], call: 'There is a new bell on the hill, and no one has rung it.',
+      text: "There's a new bell at the hill shrine, and somebody has to be the first to ring it. {n} carried it up there on {his} back. It took {him} nine days. They have asked you.",
+      manas: 'Rope. In my hand. Now.', ego: 'They must have had their reasons.', mem: 'the rope of a new bell',
+      a: { l: 'Ring it', s: "It's a huge round golden sound, and it goes on for a very long time, and all the time that it's going on {n} is looking at the rope in your hand.", deed: 'shame', did: "rang the bell that {n} had carried up the hill", w: 2.4, standing: 2 },
+      b: { l: 'Say you have a bad arm', s: "Someone else rings it. You find a good deal to say about the way they did it." },
+      c: { l: 'Give {n} the rope', s: "{He} pulls much too hard and goes up with it, both feet off the ground, shouting. No bell ever had a better first note.", deed: 'honour', did: "gave {n} the rope of the bell {he} had carried", standing: 1 } },
+
+    { k: 'r_book', d: 'respect', pl: 'inn', who: 'adult', ages: [25, 75], call: 'A stranger at the inn is putting everyone in a book.',
+      text: "A stranger with ink on her cuffs is writing down the stories of these villages. She'd like the one about the great flood. {n} was the one in the water. You were the one on the roof.",
+      manas: 'A book! With me in it!', ego: "I was there. I was practically in the water.", mem: 'your name, being written down',
+      a: { l: 'Tell it as though you had been in the water', s: "You tell it so well that you feel wet. It's in the book now. It will be in the book for ever.", deed: 'shame', did: "told {n}'s flood as your own, for a book", w: 2.4, standing: 2 },
+      b: { l: "Say it was all so long ago", s: "She thanks you and goes to the next table. You spend the evening remembering it, beautifully, to yourself." },
+      c: { l: "Say 'Ask {him}. I was on the roof'", s: "'Mostly I was shouting,' you add. {n} tells her about the shouting. It turns out to be the part that everyone likes. You are in the book as Somebody On A Roof.", deed: 'honour', did: "sent the writer to {n}, who had really been in the flood", standing: 1 } },
+
+    { k: 'p_gate', d: 'power', pl: 'bridge', who: 'poor', ages: [22, 75], call: "They've given you the gate on the bridge.",
+      text: "There is fever on the far bank, and only one bridge. They've given you the gate, and a stick. {n} is on the other side of it with a child on {his} hip. The child looks well. You can't really tell.",
+      manas: "It's a good stick.", ego: 'They chose me because I can be firm.', mem: 'a gate, and a child on the wrong side of it',
+      a: { l: "Say that nobody crosses", s: "You like how quiet it goes when you say it. {n} sits down against the gate to wait. It rains. There's a little roof, on your side.", deed: 'evict', did: "kept {n} and a child on the wrong side of the bridge", w: 2.6, standing: 1 },
+      b: { l: 'Look the other way, with the gate on the latch', s: "They go through like cats. You tell people that the latch is worn. You tell them more often than they ask." },
+      c: { l: 'Open the gate hut, and shut yourself in with them', s: "Nine days, and nobody has the fever. The child learns to whistle, and to twirl your stick. You come out without it.", deed: 'free', did: "shut yourself in with {n} at the bridge, for nine days", w: 2 } },
+
+    { k: 'p_bell', d: 'power', pl: 'shrine', who: 'adult', ages: [28, 75], call: '{n} rings the hill bell whenever {he} feels like it.',
+      text: "{n} looks after the hill shrine, and keeps {his} own hours. The bell rings when {he} thinks it should. People have begun to ask you, in particular, whether that's right.",
+      manas: "It's late. It's always late.", ego: 'Someone has to have standards.', mem: 'a bell ringing at the wrong time',
+      a: { l: 'Draw up a list of times', s: "The bell is exact now. You can hear how exact it is from anywhere. {n} has gone down to live at a cousin's.", deed: 'evict', did: "took the keeping of the hill shrine from {n}", w: 2.3, standing: 1 },
+      b: { l: "Say it's not for you to decide", s: "You say it in the voice of someone who has decided." },
+      c: { l: 'Go up and ask {him} how {he} knows', s: "You stand there like a post for an hour. Then all the swallows turn at once. 'There,' says {n}, and pulls.", deed: 'free', did: "left {n} to ring the bell when {he} pleased" } },
+
+    { k: 's_well', d: 'safety', pl: 'well', who: 'poor', ages: [20, 78], call: 'The well is down to mud.',
+      text: "The village well is down to mud. Behind your house, under a lid, you have one of your own, and nobody knows. {n} has walked up from the river with two jars of brown water. 'It'll do,' {he} says.",
+      manas: "Don't look at the lid.", ego: "I dug it. Nobody helped me dig it.", mem: 'a lid, with sweet water under it',
+      a: { l: 'Say nothing about yours', s: "You draw it at night, with a cloth round the chain. {n}'s youngest is ill until autumn. You bring them soup. It's very good soup. They ask you what you made it with.", deed: 'abandon', did: "hid your well while {n} drank from the river", w: 2.7 },
+      b: { l: 'Say the rains are sure to come soon', s: "You say it to everyone. You become quite well known for it. The rains come when they come." },
+      c: { l: 'Take off the lid', s: "The whole lane comes, with jars, and hats, and somebody's bath. The water goes down, and down, and then stops going down. You'd never have found that out about it.", deed: 'shelter', did: "took the lid off your well for {n}", w: 2 } },
+
+    { k: 's_stranger', d: 'safety', pl: 'inn', who: 'adult', ages: [17, 78], call: '{n} has let a stranger stay, and people are talking.',
+      text: "{n} has let a stranger stay at the inn. He is burnt by some other sun, and nobody can follow a word he says. People have come to your door with sticks. They'd like you to come along.",
+      manas: 'What if he has something? What if he is something?', ego: "I've nothing against anyone. But still.", mem: 'a crowd with sticks, and one lit window',
+      a: { l: 'Take a stick', s: "Nothing happens. You all stand about outside, holding sticks. In the morning he has gone, and {n} doesn't put the benches out any more.", deed: 'abandon', did: "stood outside {n}'s door in a crowd with sticks", w: 2.3 },
+      b: { l: 'Say you have a cough', s: "You cough for several days, so as to have been telling the truth." },
+      c: { l: 'Go without one, and sit down to supper', s: "He draws on the table with a wet finger: a boat, a house, four people. Then he rubs out the boat. {n} passes him the bread. You pass him the salt.", deed: 'shelter', did: "sat down to supper with {n} and the stranger, with the crowd outside", w: 1.8 } }
   ];
 
   // ---------- asking what the wanting is ----------
@@ -351,6 +442,86 @@
     { pl: 'lane', text: "A child asks who you are. You open your mouth, and there's a pause in which nothing at all is missing.", l: 'Watch' }
   ];
 
+  // ---------- the ones who haven't left ----------
+  // Each is a soul held in one moment. see / text: a light body sees them. feel / dim: a steadier one only feels it.
+  S.ghosts = {
+    wealth: { see: 'After dark, someone is at the stalls, counting.', feel: "There's a cold spot between the stalls. You keep walking round it.",
+      text: "The market is shut. {n} is at the middle stall all the same, counting coins that aren't there onto a board that is. At forty-one {he} stops, and frowns, and begins again.",
+      dim: "The market is shut and there's no one in it. But at the middle stall your lips start to move, and you find that you are counting. You get as far as forty-one.",
+      ask: ['Ask where the money is', "'Forty-one,' says the dark, not to you. You dig behind the stall for three nights. You find a button. You are still thinking about it in the spring."], mem: 'someone counting to forty-one' },
+    love: { see: 'After dark, someone waits at the bend in the lane.', feel: 'At the bend in the lane, after dark, you always feel you are late for something.',
+      text: "{n} is at the bend in the lane with a covered plate. {He} looks up at every sound, and {his} face gets ready. Then it isn't them. {He} looks down, and straightens the cloth, and hears something.",
+      dim: "There's nobody at the bend. There is a smell of warm bread, though, and such a strong feeling of being waited for that you say 'Sorry' out loud.",
+      ask: ["Say that you're the one", "You have never been so welcome anywhere. You go back the next night for more of it, and the next, and at home they begin to eat without you."], mem: 'a covered plate at the bend in the lane' },
+    respect: { see: 'After dark, someone is making a speech at the dead fire.', feel: 'No one sits at the council stones after dark. They say it feels like being looked at.',
+      text: "The fire is out. {n} is standing at the stones, finishing a speech. {He} comes to the last line, the good one, and waits. The wind goes through the place where the clapping should be. {He} clears {his} throat.",
+      dim: "The stones are empty. You sit, and find that your back has straightened, and that you're waiting for someone to say something about you.",
+      ask: ['Say it was a fine speech', "It starts again from the beginning. You stay for all of it. Walking home, you notice you have begun to work on one of your own."], mem: 'a speech with nobody at the end of it' },
+    power: { see: 'After dark, someone is shouting orders in the far field.', feel: 'At dusk your oxen stop dead in the far field, and will not be told.',
+      text: "'Lift,' says {n}, to a field with nobody in it. 'Lift.' There was a beam here once, and eleven men. {He} leans in with {his} own shoulder to show them how. 'Again,' {he} says.",
+      dim: "There's no one in the field. But your jaw has set, and your shoulder is pushing at nothing, as hard as it can.",
+      ask: ['Learn how to do that voice', "You stand in the dark and get it almost exactly. In the morning you use it on the ox boy. He drops everything he is carrying."], mem: "a voice in an empty field, saying 'Lift'" },
+    safety: { see: 'After dark, someone is checking the knots on a boat that has gone.', feel: "There's a place on the river bank where your chest goes tight.",
+      text: "{n} is kneeling at the mooring post, testing a knot. There's no rope, and there hasn't been a boat there for years. {He} pulls it tight, and gets up, and goes four steps, and comes back to make sure.",
+      dim: "There's no one at the mooring post. You check your pocket. You check your other pocket. You go four steps, and come back, and check.",
+      ask: ['Help with the checking', "You go over it together. It's a comfort, having company. That night you check your own door nine times, and that's a comfort too, up to about the sixth."], mem: 'a knot in a rope that was not there' }
+  };
+  S.peace = [
+    "You clap softly, once to each side and once in front, the way you'd wake a sleeper you were fond of. You breathe out for as long as there is breath. {n} stops in the middle of it, and looks at {his} hands. 'Oh,' {he} says. And then it's only a place, at night, with frogs.",
+    "You don't explain anything. You sit near by and breathe until the two of you are breathing together, and you think: whatever it was, let it be all right now. After a while you notice you are breathing by yourself.",
+    "You clap, and wait, and breathe. {n} looks up, straight at you, like someone who has been called in to supper after a very long afternoon. {He} doesn't look back at what {he} was doing. That's how you know."
+  ];
+  S.peaceDim = "You can't see who you are doing it for. You clap softly, and breathe out for as long as there is breath, and hold only one thing in your mind: let it be all right. By and by the cold isn't there. Weeks later it comes to you who it was. {n}. You couldn't say how you know.";
+  S.ghostHow = 'was still there after dying, unable to go';
+  S.helpHow = 'came to where you were standing, clapped twice, and wished you peace';
+
+  // you, when you don't know that you have died
+  S.stay = [
+    "You feel better, as a matter of fact. You get up and go {there}. Nobody says good morning. And here it is again: {text}.",
+    "You do it again, a little better this time. Four summers go by, and you notice them about as much as someone else's weather. Then, as if for the first time: {text}.",
+    "People walk round the place where you are standing. They don't know that they do it. A dog looks straight at you, and then away, out of politeness. Now, where were you? {Text}.",
+    "Someone has come and sat down near by. They clap softly, once to each side. They don't know who you were. They hope it will be all right, whatever it is. It hadn't occurred to you that it might be."
+  ];
+
+  // ---------- how you live, and what it does to the body that carries you ----------
+  S.ways = [
+    { k: 'way_food', pl: 'home', text: "It's the wedding season, and there have been eleven weddings. You ate at all of them. Tonight there's a twelfth. There is also, at home, a pot of rice and greens, and an early lamp.",
+      c: [{ mode: 'heavy', l: 'Go to the twelfth', s: "It's magnificent. You have to be helped home. For a month everything reaches you as if through a blanket, your own name included.", light: -3 },
+        { mode: 'show', l: 'Eat nothing for nine days, and mention it', s: "You do mention it. By the sixth day you can think of nothing but bread, and of who has noticed.", light: -1, d: 'respect', by: 5 },
+        { mode: 'light', l: 'Stay in, and eat the rice slowly', s: "You're asleep before the drums start. In the morning the smell of the rain reaches you a whole minute before the rain does.", light: 3 }] },
+    { k: 'way_breath', pl: 'lane', text: "You've been in a hurry since the spring. This morning, at the bend, you notice that you are holding your breath, and that you may have been holding it since you were nineteen.",
+      c: [{ mode: 'heavy', l: "There's no time for this", s: 'You get a great deal done that year. You could not say what.', light: -2 },
+        { mode: 'show', l: 'Take one deep, important breath', s: "You do it rather well. You look round to see if anyone saw.", d: 'respect', by: 3 },
+        { mode: 'light', l: 'Let it out, and wait for the next one', s: "It comes by itself. It has been coming by itself all along. And the lane turns out to be full of things: a hen, some heat, somebody's washing.", light: 3 }] },
+    { k: 'way_room', pl: 'home', text: "There was a quarrel in this house nine days ago. It's over, and nobody speaks of it. Nobody sits in that corner, either. The cat goes round.",
+      c: [{ mode: 'heavy', l: 'Shut the door on that room', s: "You gain a cupboard. In time you forget what is in it. You go on walking past it a bit faster than you walk past other things.", light: -2 },
+        { mode: 'show', l: 'Fill it with guests', s: "They have a lovely time, all in the other three corners.", light: -1, d: 'love', by: 3 },
+        { mode: 'light', l: 'Open the shutters, clap in each corner, and sit there', s: "You feel a perfect fool for three corners. In the fourth, something you hadn't known you were hearing stops. The cat comes and lies down in it.", light: 3, quiet: true, practice: true }] },
+    { k: 'way_night', pl: 'home', text: "You don't sleep any more so much as stop. You lie there with the lamp lit, going over it all, and by cock-crow you have won every argument and eaten the sweets.",
+      c: [{ mode: 'heavy', l: 'Go over it once more', s: "You win again. The sun comes up like someone banging a pan.", light: -3 },
+        { mode: 'show', l: 'Get up and work instead', s: "There's more money that year. Your eyes look like two holes burnt in a cloth.", light: -1, coin: 1, d: 'wealth', by: 3 },
+        { mode: 'light', l: 'Put out the lamp and open the window', s: "The dark comes in, and it's full of frogs. You listen to one frog. You mean to listen to another.", light: 3 }] }
+  ];
+  S.body = {
+    heavy: 'Your body has grown heavy. Things reach you as if through a blanket.',
+    steady: 'Your body has found its level.',
+    light: 'Your body feels light. You begin to notice what you used to walk straight past.'
+  };
+  S.air = ['The air is thick here, as in a room where someone has just stopped shouting.', "A chill gets you at the elbow and you step to one side. So, you notice, does everybody.", "Dogs won't cross this bit of ground.", 'You drop your voice, and can\'t think why.'];
+
+  S.whisper = { wealth: 'Take it. We never had enough.', love: "Don't let them go. We let them go.", respect: 'Make them remember our name.', power: 'Stand on it. We were stood on.', safety: 'Bar the door. We know what comes.' };
+  S.lineQuiet = { right: "At your right shoulder your mother's people go quiet, like birds when the light goes.", left: "At your left shoulder your father's people sit down, one after another, and are quiet." };
+  S.clear = [
+    "You clap once to the left, once in front, once to the right, and feel silly, and then you don't. You let one breath out until it is a sound, and then until it isn't. The afternoon looks washed.",
+    "Left. Front. Right. Front. It's like shaking out a cloth. Then a long breath, with a hum at the bottom of it that seems to have been going on before you joined in."
+  ];
+  // everything takes the same road in
+  S.forming = [
+    "First there's only a kind of hum. Then it's warm. Then you are in water, for what feels like a million years and is nine months.",
+    'You come down into it by the road everything takes: a hum, a warmth, and then water. You have a tail for a while, and lose it. Then there is air, and it is outrageous.',
+    "Water again. You know how to do this. You've been a drop, and a fish, and very nearly a frog, and nobody has asked you for anything. Then somebody turns on the light."
+  ];
+
   // ---------- building a scene ----------
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -362,7 +533,24 @@
 
     if (k === 'sit') {
       sc.place = 'banyan'; sc.text = 'The banyan is older than the village. Its roots come down like rain that stopped halfway.';
-      add({ mode: 'sit', l: 'Sit down', s: S.sit[Math.floor(V.rnd(G) * S.sit.length)], clarity: V.T.sit });
+      add({ mode: 'sit', l: 'Sit down', s: S.sit[Math.floor(V.rnd(G) * S.sit.length)], clarity: V.T.sit + (L.light >= V.T.see ? 1 : L.light < V.T.feel ? -1 : 0) });
+      add({ mode: 'clear', l: 'Clear the air first, and then sit', s: S.clear[(G.seen.clear = (G.seen.clear || 0) + 1) % 2], clarity: V.T.sit - 1, light: 3, quiet: true, practice: true });
+      return sc;
+    }
+    if (k.startsWith('way_')) {
+      const w = S.ways.find(x => x.k === k);
+      sc.kind = 'way'; sc.place = w.pl; sc.text = w.text;
+      w.c.forEach(c => add(Object.assign({}, c)));
+      return sc;
+    }
+    if (k === 'ghost') {
+      const g = npc.ghost, x = S.ghosts[g.d], sees = L.light >= V.T.see, kin = L.kin[npc.id];
+      sc.kind = 'ghost'; sc.type = sees ? 'seen' : 'felt'; sc.d = g.d; sc.place = g.place; sc.sees = sees; sc.text = f(sees ? x.text : x.dim); sc.mem = x.mem;
+      sc.knows = kin ? `You know this light. It is ${npc.name}, ${kin.rel}. You carried ${npc.sex === 'f' ? 'her' : 'him'} to the river yourself.` : sc.knows || (sees ? '' : `You know what this is. It was ${npc.name}, who died, and hasn't noticed.`);
+      sc.voices = { manas: 'Go. Go now.', ego: sees ? "It can't see me. Why can't it see me?" : "I'm not frightened. I just don't like it here.", chitta: 'You have done one thing over and over, too.', buddhi: "It isn't wicked. It's busy." };
+      add({ mode: 'indulge', l: x.ask[0], s: x.ask[1], light: -1 });
+      add({ mode: 'leave', l: 'Go home, and bolt the door', s: "You say it was mist. You take the long way round from then on, and so do your children, and none of them could tell you why." });
+      add({ mode: 'peace', l: sees ? 'Clap softly, breathe, and wish {him} peace' : 'Clap softly, breathe, and wish peace on whoever it is', s: sees ? S.peace[(G.seen.peace = (G.seen.peace || 0) + 1) % 3] : S.peaceDim, cost: 1, clarity: 1, light: 1, quiet: true, practice: true, deed: V.KIND[g.d], did: 'wished {n} peace, after {he} had died and stayed' });
       return sc;
     }
     if (k === 'root') {
@@ -490,6 +678,7 @@
     const back = L.fear && L.fear.d === e.d ? { cheat: 'Coins. A torn page. Someone sorry.', betray: 'Someone promising. Someone gone.', shame: 'Laughter, in another room.', evict: 'Pots tied to a cart.', abandon: 'Water. Lamplight. A door.' }[L.fear.kind] + " You don't know whose this is." : null;
     const prior = L.memories.filter(m => m.d === e.d).pop();
     sc.voices = { manas: f(e.manas), ego: f(e.ego), chitta: back || (prior ? `It brings you ${prior.text}, again.` : L.age < 14 ? 'Nothing yet. It is all new.' : 'It has seen something like this before.'), buddhi: f(S.hint[e.d]) };
+    if (L.line) ['right', 'left'].forEach(x => { const q = L.line[x]; if (q && !q.quiet && q.d === e.d) sc.voices[x] = S.whisper[e.d]; });
     add(Object.assign({ mode: 'indulge' }, e.a));
     add(Object.assign({ mode: 'suppress' }, e.b));
     add(Object.assign({ mode: 'aware', cost: 1 }, e.c));

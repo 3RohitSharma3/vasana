@@ -14,23 +14,32 @@
 
   // Tuning. Everything that decides how fast a soul binds or loosens is here.
   const T = V.T = {
-    souls: 30, indulge: 9, suppressShow: -4, suppressBury: 9, aware: -9, inquire: -15,
+    souls: 48, indulge: 9, suppressShow: -4, suppressBury: 9, aware: -9, inquire: -15,
     revenge: 10, release: -10, sit: 3, carryClarity: 0.6, maxClarity: 10,
-    freeEach: 14, freeSum: 50
+    freeEach: 14, freeSum: 50,
+    light: 5, maxLight: 10, see: 6, feel: 3, ghosts: 4, traceFelt: 1.5, pull: 3, lingerAt: 50, lingerTurns: 3, line: 3, quiet: -5
   };
+  // where each wanting is acted out, and so where it stays
+  const HAUNT = V.HAUNT = { wealth: 'market', love: 'lane', respect: 'council', power: 'fields', safety: 'river' };
+  // what each kind of act does to the body that does it
+  const WEIGHT = { indulge: -1, suppress: -1, revenge: -2, aware: 1, inquire: 1, release: 1, pass: 1, speak: 1 };
 
   const HOUSES = V.HOUSES = [
     { trait: 'wealth', name: "the trader's house" }, { trait: 'love', name: "the potter's house" },
     { trait: 'respect', name: "the teacher's house" }, { trait: 'power', name: "the headman's house" },
     { trait: 'safety', name: 'the house on the rise' }, { trait: 'wealth', name: "the goldsmith's house" },
     { trait: 'love', name: 'the house by the well' }, { trait: 'respect', name: "the healer's house" },
-    { trait: 'power', name: 'the mill house' }, { trait: 'safety', name: "the ferryman's house" }
+    { trait: 'power', name: 'the mill house' }, { trait: 'safety', name: "the ferryman's house" },
+    { trait: 'love', name: "the baker's house, across the river" }, { trait: 'wealth', name: "the dyer's house, across the river" },
+    { trait: 'respect', name: "the storyteller's house, across the river" }, { trait: 'power', name: 'the toll house on the hill' },
+    { trait: 'safety', name: "the shepherd's house on the hill" }
   ];
   const START_COIN = { wealth: 5, power: 4, respect: 3, love: 2, safety: 2 };
 
+  // everyone here came from somewhere else, or their mother did
   const NAMES = {
-    m: 'Hari Devan Arun Mohan Kabir Ravi Gopal Suresh Bala Ishaan Naren Vikram Madhav Omkar Raghu Shankar Tarun Uday Yash Anand Bhaskar Chetan Dinesh Eshan Girish Jagan Kiran Lalit Manoj Nikhil Prakash Sagar Varun Keshav Tilak'.split(' '),
-    f: 'Meera Lata Sita Gauri Anjali Kamala Radha Uma Nandini Parvati Savitri Tara Usha Vidya Yamuna Asha Bhavna Chitra Devika Esha Ganga Indu Jaya Kavita Leela Malati Nirmala Padma Rekha Shanti Sudha Vasanti Hema Pushpa Revati'.split(' ')
+    m: 'Kofi Lars Kenji Mateo Omar Wei Luca Cormac Idris Bjorn Diego Tariq Andres Jiro Sipho Olaf Keoni Elias Joaquin Etienne Arjun Rafael Declan Kamau Dmitri Pablo Yusuf Anton Emre Thabo Joao Tama Mehmet Bruno Nils Chidi Radu Aarav Kwame Henri Hamza Ivan Kai Soren Rustam Amaru Samuel Cyrus Haruto Viggo Marek Tobias Zaid Piotr Stefan Nadim Jin Farhad Gustav Rangi Milos Lorenzo Abdou Tenzin'.split(' '),
+    f: 'Amara Ingrid Yuki Sofia Layla Mei Chiara Aoife Zainab Freya Lucia Noor Ines Hana Thandi Astrid Leilani Esther Marisol Anouk Priya Soledad Saoirse Wanjiru Olga Paloma Miriam Linnea Aylin Nomvula Beatriz Kaya Elif Rosa Siv Ngozi Mirela Tala Xochitl Adwoa Delphine Ikram Katya Lani Maren Nilufar Quilla Ruth Shirin Tomoko Ulla Violeta Winnie Yara Zofia Birgit Citlali Dalia Eun Farida Greta Hinewai Ilse Jovana'.split(' ')
   };
 
   // ---------- small helpers ----------
@@ -53,6 +62,7 @@
   const isRef = (ref, s) => !!ref && s.alive && ref === key(s);
   const byRef = V.byRef = (G, ref) => { if (!ref) return null; const s = G.souls[+ref.split('.')[0]]; return isRef(ref, s) ? s : null; };
   const me = V.me = G => G.souls[0];
+  const ghosts = V.ghosts = G => G.souls.filter(s => !s.alive && s.ghost);
   const total = V.total = (G, d) => me(G).groove[d] + me(G).buried[d];
   const living = G => G.souls.filter(s => s.alive);
   const topDesire = V.topDesire = s => D.reduce((a, b) => (s.groove[b] + (s.buried ? s.buried[b] : 0) > s.groove[a] + (s.buried ? s.buried[a] : 0) ? b : a));
@@ -64,11 +74,14 @@
   }
 
   // ---------- a new world ----------
+  function newSoul(G, i) {
+    const g = {}; D.forEach(d => { g[d] = 20 + Math.round(rnd(G) * 45); });
+    return { id: i, hue: Math.round((i * 137.5) % 360), petals: 3 + (i % 6), alive: false, bodies: [], groove: g, buried: { wealth: 0, love: 0, respect: 0, power: 0, safety: 0 }, clarity: Math.floor(rnd(G) * 5), wait: G.year - 1 };
+  }
   V.newGame = function (seed) {
-    const G = { v: 1, r: seed | 0, seed: seed | 0, year: 100, souls: [], deeds: [], landmarks: [], past: [], life: null, lifeNo: 0, phase: 'first', seen: {}, roots: { wealth: 0, love: 0, respect: 0, power: 0, safety: 0 }, mood: 0, news: [] };
+    const G = { v: 1, r: seed | 0, seed: seed | 0, year: 100, souls: [], deeds: [], landmarks: [], past: [], life: null, lifeNo: 0, phase: 'first', trace: {}, eased: [], seen: {}, roots: { wealth: 0, love: 0, respect: 0, power: 0, safety: 0 }, mood: 0, news: [] };
     for (let i = 0; i < T.souls; i++) {
-      const g = {}; D.forEach(d => { g[d] = 20 + Math.round(rnd(G) * 45); });
-      G.souls.push({ id: i, hue: Math.round((i * 137.5) % 360), petals: 3 + (i % 6), alive: false, bodies: [], groove: g, buried: { wealth: 0, love: 0, respect: 0, power: 0, safety: 0 }, clarity: Math.floor(rnd(G) * 5), wait: G.year - 1 });
+      G.souls.push(newSoul(G, i));
     }
     let n = 1;
     const place = (sex, a, house, extra) => {
@@ -77,17 +90,17 @@
       s.lifespan = Math.max(s.lifespan, a + 3 + Math.floor(rnd(G) * 12));
       return s;
     };
-    for (let h = 0; h < 9; h++) {
-      const a = 21 + Math.floor(h * 2.6 + rnd(G) * 3);
+    for (let h = 0; h < HOUSES.length - 1; h++) {
+      const a = 21 + Math.floor(h * 1.7 + rnd(G) * 3);
       const w = place('f', a, h), m = place('m', a + 1 + Math.floor(rnd(G) * 6), h);
       w.spouse = key(m); m.spouse = key(w);
-      if (h % 9 !== 0 && n < 26) place(h % 2 ? 'f' : 'm', clamp(a - 19 - Math.floor(rnd(G) * 3), 1, 24), h, { mother: key(w), father: key(m) });
+      if (h % 7 !== 0 && n < T.souls - 4) place(h % 2 ? 'f' : 'm', clamp(a - 19 - Math.floor(rnd(G) * 3), 1, 24), h, { mother: key(w), father: key(m) });
     }
     return G;
   };
 
   function embody(G, s, o) {
-    s.alive = true; s.sex = o.sex; s.house = o.house; s.born = o.born;
+    s.alive = true; s.ghost = null; s.sex = o.sex; s.house = o.house; s.born = o.born;
     s.name = freshName(G, o.sex);
     s.mother = o.mother || null; s.father = o.father || null; s.spouse = null; s.lastBirth = null;
     s.lifespan = 48 + Math.floor(rnd(G) * 34);
@@ -96,6 +109,22 @@
 
   function release(G, s) {            // the physical body is lost; the rest travels on
     s.alive = false; s.bodies[s.bodies.length - 1].died = G.year; s.wait = G.year;
+  }
+
+  // Death without preparation: too much wanting, too little seeing, and a soul stays where it was, doing the same thing.
+  function linger(G, s) {
+    const d = topDesire(s), now = ghosts(G);
+    if (s.clarity >= 3.5 || s.groove[d] < 52 || now.length >= T.ghosts || now.some(g => g.ghost.d === d) || rnd(G) > 0.55) return false;
+    s.ghost = { d, place: HAUNT[d], since: G.year, age: age(G, s) };
+    return true;
+  }
+  const moveOn = (G, s) => { s.ghost = null; s.wait = G.year; };
+
+  // ---------- places remember ----------
+  function stain(G, place, d, by, w) {
+    const t = G.trace[place];
+    if (t && t.w > w && t.life) { t.w = Math.min(6, t.w + w * 0.3); return; }
+    G.trace[place] = { w: Math.min(6, (t ? t.w * 0.5 : 0) + w), d, by: by.byName, did: by.did, life: by.life, year: G.year };
   }
 
   const balancedSex = G => {
@@ -132,11 +161,13 @@
     const out = [];
     for (let y = 0; y < years; y++) {
       G.year++;
+      for (const k in G.trace) { G.trace[k].w *= 0.965; if (G.trace[k].w < 0.6) delete G.trace[k]; }
+      for (const s of ghosts(G)) if (G.year - s.ghost.since >= 8 && rnd(G) < 0.06) moveOn(G, s);
       const L = G.life, mySpouse = L && me(G).alive ? L.spouse : null;
       for (const s of living(G)) {
-        if (s.id !== 0 && age(G, s) >= s.lifespan) { out.push({ t: 'death', id: s.id, name: s.name, key: key(s), rel: L && me(G).alive ? relation(G, s, true) : null }); release(G, s); }
+        if (s.id !== 0 && age(G, s) >= s.lifespan) { const e = { t: 'death', id: s.id, name: s.name, key: key(s), rel: L && me(G).alive ? relation(G, s, true) : null }; out.push(e); release(G, s); e.stays = linger(G, s); }
       }
-      for (const s of G.souls.filter(s => !s.alive && s.id !== 0 && G.year - s.wait >= 2)) {
+      for (const s of G.souls.filter(s => !s.alive && !s.ghost && s.id !== 0 && G.year - s.wait >= 2)) {
         if (rnd(G) > 0.4) continue;
         const ms = mothers(G, 2).filter(m => key(m) !== mySpouse);
         if (!ms.length) continue;
@@ -152,7 +183,7 @@
         const w = pick(G, c); w.spouse = key(s); s.spouse = key(w); w.house = s.house = emptiest(G);
       }
       spread(G);
-      if (rnd(G) < 0.55) npcDeed(G, out);
+      if (rnd(G) < 0.8) npcDeed(G, out);
     }
     return out;
   };
@@ -184,9 +215,10 @@
     a.groove[d] = clamp(a.groove[d] + (harm ? 4 : -5), 12, 95);
     a.clarity = clamp(a.clarity + (harm ? -0.3 : 0.5), 0, 9);
     const kind = harm ? HARM[d] : KIND[d];
-    addDeed(G, { by: a.id, to: b.id, kind, did: NPC_DID[kind].replace('{n}', b.name), life: 0, w: 1 });
+    const done = addDeed(G, { by: a.id, to: b.id, kind, did: NPC_DID[kind].replace('{n}', b.name), life: 0, w: 1 });
+    if (harm) stain(G, HAUNT[d], d, done, 1.3);
     const extra = G.deeds.filter(x => x.life === 0);
-    if (extra.length > 70) G.deeds.splice(G.deeds.indexOf(extra[0]), 1);
+    if (extra.length > 110) G.deeds.splice(G.deeds.indexOf(extra[0]), 1);
     out.push({ t: 'deed', id: a.id, to: b.id, name: a.name, kind, harm, text: a.name + ' ' + NPC_DID[kind].replace('{n}', b.name) + '.' });
   }
 
@@ -196,6 +228,10 @@
     G.deeds.push(x);
     return x;
   }
+
+  // A trade belongs to one body and changes with it. A habit belongs to the soul, and turns up in every life.
+  V.trade = s => V.story.trades[(s.id * 7 + s.bodies.length * 11) % V.story.trades.length];
+  V.habit = s => V.story.habits[s.id % V.story.habits.length];
 
   // ---------- who is this to me? ----------
   const relation = V.relation = function (G, s, familyOnly) {
@@ -231,10 +267,11 @@
       const name = d.by === 0 ? d.toName : d.byName, k = d.by === 0 ? d.toKey : d.byKey;
       const same = s.alive && key(s) === k;
       const rel = r && r.life === d.life ? ', your ' + r.rel : '';
-      const who = d.life === G.lifeNo ? '' : same ? `You know this light, and this face. It is still ${name}${rel}, grown old. ` : `You know this light. ${lifeName(G, d.life)} this was ${name}${rel}. `;
+      const who = d.life === G.lifeNo ? '' : s.ghost && key(s) === k ? `You know this light, and this face. It is ${name}${rel}. ` : same ? `You know this light, and this face. It is still ${name}${rel}, grown old. ` : `You know this light. ${lifeName(G, d.life)} this was ${name}${rel}. `;
       if (d.status !== 'open') return who + 'What was between you is finished.';
       return who + (d.by === 0 ? `You ${d.did}.` : `${name} ${d.did}.`);
     }
+    if (r && s.ghost && key(s) === r.key) return `You know this light, and this face. ${lifeName(G, r.life)} ${r.name} was your ${r.rel}.`;
     if (r) return (s.alive && key(s) === r.key ? `You know this light, and this face. ${lifeName(G, r.life)} this was your ${r.rel}, and still is ${r.name}.` : `You know this light. ${lifeName(G, r.life)} this was ${r.name}, your ${r.rel}.`);
     return '';
   };
@@ -306,8 +343,15 @@
       if (o) { opts.push(o); taken.push(o.npc); }
     }
     if (L.age >= 11 || !opts.length) opts.push({ e: 'sit', npc: null, d: null, place: 'banyan', call: V.story.sitCall[L.idx % V.story.sitCall.length] });
+    if (L.idx >= 2 && L.light >= T.feel && L.met < 2) {
+      const g = ghosts(G).filter(s => !L.used.includes('npc' + s.id) && !opts.some(o => o.place === s.ghost.place)).sort((a, b) => bond(G, b.id) - bond(G, a.id))[0];
+      if (g) opts.push({ e: 'ghost', npc: g.id, d: null, place: g.ghost.place, call: V.story.ghosts[g.ghost.d][L.light >= T.see ? 'see' : 'feel'], note: 'after dark. Something hasn\'t left' });
+    }
     return opts;
   }
+
+  // how much a soul has been to you, in any life
+  const bond = (G, id) => tie(G, 0, id) + (pastRel(G, id) ? 2 : 0) + (G.life && G.life.kin[id] ? 3 : 0);
 
   // open threads whose other end is alive, grown, and not yet met in this life
   function threads(G) {
@@ -338,7 +382,7 @@
     }
     const spouse = byRef(G, L.spouse);
     if (spouse && !L.children.length && i >= 4 && i <= 6 && age(G, p.sex === 'f' ? p : spouse) <= 45) {
-      const wait = G.souls.filter(s => !s.alive);
+      const wait = G.souls.filter(s => !s.alive && !s.ghost);
       if (wait.length) {
         const c = wait.reduce((a, b) => (tie(G, 0, b.id) + (pastRel(G, b.id) ? 1 : 0) + (knownNow(G, b.id) ? 0.5 : 0) > tie(G, 0, a.id) + (pastRel(G, a.id) ? 1 : 0) + (knownNow(G, a.id) ? 0.5 : 0) ? b : a));
         const wasRel = L.kin[c.id];
@@ -362,6 +406,15 @@
         return setScene(G, S.build(G, 'return', c.t.o, { deed: c.t.d }));
       }
     }
+    if (i === 7 && L.light >= T.feel && !L.met) {                      // someone of yours, who hasn't left
+      const g = ghosts(G).filter(s => bond(G, s.id) >= 2).sort((a, b) => bond(G, b.id) - bond(G, a.id))[0];
+      if (g) return setScene(G, S.build(G, 'ghost', g));
+    }
+    if (i >= 5 && !L.way && !slots.includes(i)) {                      // how you have been living, and what it does to the body
+      L.way = true;
+      const w = S.ways.slice().sort((a, b) => (G.seen[a.k] || 0) - (G.seen[b.k] || 0))[0];
+      return setScene(G, S.build(G, w.k, null));
+    }
     if (i === 6 || (i === 8 && rnd(G) < 0.5)) {                       // someone wrongs you, for reasons of their own
       const c = living(G).filter(o => o.id !== 0 && age(G, o) >= 20 && !relation(G, o, true));
       if (c.length) return setScene(G, S.build(G, 'wrong', weighted(G, c, o => o.groove[topDesire(o)] / 20 + tie(G, 0, o.id))));
@@ -375,11 +428,15 @@
   V.go = function (G, i) {
     const o = G.options[i];
     G.options = null;
-    return setScene(G, V.story.build(G, o.e, o.npc === null ? null : G.souls[o.npc]));
+    setScene(G, V.story.build(G, o.e, o.npc === null ? null : G.souls[o.npc]));
+    G.scene.walked = true;                                             // chosen from the village, where the news has been read
+    return G;
   };
 
   function setScene(G, sc) {
     const L = G.life;
+    if (sc.kind === 'ghost') L.met++;
+    sc.air = air(G, sc);
     L.used.push(sc.k); G.seen[sc.k] = (G.seen[sc.k] || 0) + 1;
     if (sc.npc !== null) { L.used.push('npc' + sc.npc); }
     sc.choices.forEach(c => {
@@ -393,6 +450,22 @@
     G.scene = sc; G.phase = 'scene'; G.outcome = null;
     return G;
   }
+
+  // What a place still holds. A light body notices it. A heavy one takes it home.
+  function air(G, sc) {
+    const L = G.life, t = G.trace[sc.place];
+    if (!['desire', 'way', 'sit'].includes(sc.kind) || !t || t.w < T.traceFelt || L.felt.includes(sc.place) || L.light < T.see || sc.knows || G.year - t.year < 1) return '';
+    L.felt.push(sc.place);
+    const S = V.story, line = S.air[(G.seen.air = (G.seen.air || 0) + 1) % S.air.length];
+    return `${line} ${t.life ? (t.life === G.lifeNo ? 'You ' : lifeName(G, t.life) + ' you ') + t.did : t.by + ' ' + t.did}. The place has kept it.`;
+  }
+  function weigh(G, by, notes) {
+    const L = G.life, word = x => (x < T.feel ? 'heavy' : x >= T.see ? 'light' : 'steady'), was = word(L.light);
+    L.light = clamp(L.light + by, 0, T.maxLight);
+    const now = word(L.light);
+    if (now !== was) notes.push({ say: V.story.body[now], c: '#bdf3ff' });
+  }
+  V.bodyWord = L => (L.light < T.feel ? 'heavy' : L.light >= T.see ? 'light' : 'steady');
 
   // ---------- acting ----------
   V.choose = function (G, i) {
@@ -418,9 +491,27 @@
     else if (c.mode === 'release') move(d, T.release);
     else if (c.by) move(d, c.by);
 
+    weigh(G, (WEIGHT[c.mode] || 0) + (c.light || 0), notes);
+    if (sc.kind === 'desire' && L.light < T.feel && !L.felt.includes(sc.place)) {
+      const t = G.trace[sc.place], g = ghosts(G).find(s => s.ghost.place === sc.place), pd = g ? g.ghost.d : t && t.w >= T.traceFelt ? t.d : null;
+      if (pd) { L.felt.push(sc.place); move(pd, T.pull); notes.push({ say: 'Something in that place came home with you. It wants, and you think it is you.' }); }
+    }
+    if (c.quiet && L.line) {                                         // clear yourself, and those behind you grow clear as well
+      const q = ['right', 'left'].map(k => L.line[k]).find(x => x && !x.quiet);
+      if (q) { q.quiet = true; move(q.d, T.quiet); notes.push({ say: V.story.lineQuiet[q === L.line.right ? 'right' : 'left'] }); }
+    }
+    if (c.mode === 'peace' && npc && npc.ghost) {
+      const gd = npc.ghost.d, where = sc.place;
+      G.deeds.filter(x => x.life && x.status === 'open' && isHarm(x.kind) && ((x.by === 0 && x.to === npc.id) || (x.to === 0 && x.by === npc.id))).forEach(x => { x.status = 'released'; x.returns.push({ life: G.lifeNo, name: npc.name, me: p.name, how: V.story.ghostHow, mode: 'peace' }); });
+      if (!G.eased.includes(npc.id)) G.eased.push(npc.id);
+      delete G.trace[where];
+      moveOn(G, npc); move(gd, T.aware);
+    }
+
     if (c.coin) L.coin = clamp(L.coin + c.coin, 0, 10);
     if (c.standing) L.standing = clamp(L.standing + c.standing, 0, 10);
     if (c.deed && npc) addDeed(G, { by: c.deedBy === 'npc' ? npc.id : 0, to: c.deedBy === 'npc' ? 0 : npc.id, kind: c.deed, did: c.did, life: G.lifeNo, w: c.w || 2 });
+    if (c.deed && npc && isHarm(c.deed) && c.deedBy !== 'npc') stain(G, sc.place, DESIRE_OF[c.deed], G.deeds[G.deeds.length - 1], (c.w || 2) + 1);
     if (c.deedOn) { const o = byRef(G, L[c.deedOn]); if (o) addDeed(G, { by: 0, to: o.id, kind: c.deed2, did: c.did2, life: G.lifeNo, w: 3 }); }
     if (c.landmark) G.landmarks.push({ k: c.landmark, life: G.lifeNo, name: p.name, year: G.year, other: npc ? npc.name : '' });
     if (sc.mark) { const m = G.landmarks.find(x => x.k === sc.mark); if (m) (m.returns = m.returns || []).push({ life: G.lifeNo, me: p.name, mode: c.mode, label: c.label }); }
@@ -431,7 +522,7 @@
       if (t) { t.returns.push({ life: G.lifeNo, name: npc.name, me: p.name, how: sc.how, mode: c.mode }); if (c.close) t.status = 'released'; }
     }
     if (c.free) L.free = true;
-    if (sc.mem) L.memories.push({ text: sc.mem, d: d || topDesire(p), npc: sc.npc, name: npc ? npc.name : null, w: (c.mode === 'indulge' || c.mode === 'revenge' ? 14 : c.mode === 'suppress' ? 8 : 3) });
+    if (sc.mem) L.memories.push({ text: sc.mem, place: sc.place, d: d || topDesire(p), npc: sc.npc, name: npc ? npc.name : null, w: (c.mode === 'indulge' || c.mode === 'revenge' ? 14 : c.mode === 'suppress' ? 8 : 3) });
     G.outcome = { text: c.say, notes, mode: c.mode };
     G.phase = 'outcome';
     return G;
@@ -450,7 +541,7 @@
     const L = G.life, out = [];
     for (const e of ev) {
       if (e.t === 'death') {
-        if (e.rel) { L.kin[e.id] = { rel: e.rel, name: e.name }; out.push({ w: 3, id: e.id, text: `${e.name}, ${e.rel}, died.` }); }
+        if (e.rel) { L.kin[e.id] = { rel: e.rel, name: e.name }; out.push({ w: 3, id: e.id, text: `${e.name}, ${e.rel}, died.` + (e.stays && L.light >= T.feel ? ` The dogs still look up as if ${G.souls[e.id].sex === 'f' ? 'she' : 'he'} were coming.` : '') }); }
         else if (L.used.includes('npc' + e.id)) out.push({ w: 1, id: e.id, text: `${e.name} died.` });
       } else if (e.t === 'birth') {
         const k = L.kin[e.id];
@@ -486,8 +577,9 @@
     put(p.father, 'father'); put(p.mother, 'mother');
     L.children.forEach(k => put(k, G.souls[+k.split('.')[0]].bodies[+k.split('.')[1]].sex === 'f' ? 'daughter' : 'son'));
     if (L.spouse) put(L.spouse, G.souls[+L.spouse.split('.')[0]].bodies[+L.spouse.split('.')[1]].sex === 'f' ? 'wife' : 'husband');
-    const rec = { life: G.lifeNo, name: p.name, sex: p.sex, born: p.born, died: G.year, house: p.house, spouse: L.spouse, children: L.children, rel, thought, modes: L.modes, mask: L.mask, fed: L.fed, free: !!L.free, coin: L.coin, surfaced: null };
+    const rec = { life: G.lifeNo, name: p.name, sex: p.sex, born: p.born, died: G.year, house: p.house, spouse: L.spouse, children: L.children, rel, thought, modes: L.modes, mask: L.mask, fed: L.fed, free: !!L.free, coin: L.coin, surfaced: null, stay: null };
     if (!L.free) {
+      if (thought && p.clarity < 3 && total(G, thought.d) >= T.lingerAt) rec.stay = { d: thought.d, place: thought.place || HAUNT[thought.d], text: thought.text, turns: 0, max: G.past.some(r => r.stay) ? 2 : T.lingerTurns, helper: null };
       if (thought) p.groove[thought.d] = clamp(p.groove[thought.d] + 5, 0, 100);
       const top = D.reduce((a, b) => (p.buried[b] > p.buried[a] ? b : a));
       if (p.buried[top] >= 8) rec.surfaced = top;
@@ -501,6 +593,31 @@
   V.afterLedger = function (G) {
     const last = G.past[G.past.length - 1];
     if (last.free) { G.phase = 'observer'; G.life = null; G.obs = { log: [], years: 0, touched: 0 }; return G; }
+    if (last.stay) {                                                   // you don't know that you have died
+      const h = G.eased.find(id => G.souls[id].alive && age(G, G.souls[id]) >= 7);
+      last.stay.helper = h === undefined ? null : h;
+      G.phase = 'linger'; return G;
+    }
+    return openBetween(G, last.thought);
+  };
+  V.lingerAgain = function (G) {
+    const last = G.past[G.past.length - 1], y = last.stay;
+    passYears(G, 4); y.turns++; me(G).groove[y.d] = clamp(me(G).groove[y.d] + 2, 0, 100);
+    if (y.helper === null) { const h = G.eased.find(id => G.souls[id].alive && age(G, G.souls[id]) >= 7); if (h !== undefined) y.helper = h; }
+    if (y.helper !== null && !G.souls[y.helper].alive) y.helper = null;
+    return G;
+  };
+  // how: 'see' (you notice), 'helped' (someone you once freed comes), 'found' (a stranger does it, in the end)
+  V.lingerLeave = function (G, how) {
+    const last = G.past[G.past.length - 1], y = last.stay;
+    if (how === 'see') { if (me(G).clarity < 1) return G; me(G).clarity--; }
+    else if (how === 'helped') {
+      if (y.helper === null) return G;
+      const s = G.souls[y.helper], d = G.deeds.filter(x => x.by === 0 && x.to === y.helper && x.status === 'open' && !isHarm(x.kind)).pop();
+      if (d) { d.status = 'released'; d.returns.push({ life: last.life, name: s.name, me: last.name, how: V.story.helpHow, mode: 'freed' }); }
+      G.eased = G.eased.filter(id => id !== y.helper);
+    } else if (y.turns < y.max) return G;
+    y.left = how;
     return openBetween(G, last.thought);
   };
 
@@ -536,8 +653,9 @@
     const last = G.past[G.past.length - 1] || null, mother = G.souls[l.m];
     bear(G, p, mother); p.lifespan = 999;
     G.lifeNo++;
-    G.life = { n: G.lifeNo, idx: -1, age: 0, coin: clamp(START_COIN[l.d] - 1 + Math.floor(rnd(G) * 3), 0, 10), standing: 3, spouse: null, children: [], memories: [], used: [], modes: {}, fed: {}, mask: null, fear: null, talent: null, metMarks: [], back: [], kin: {}, free: false, asked: false };
+    G.life = { n: G.lifeNo, idx: -1, age: 0, coin: clamp(START_COIN[l.d] - 1 + Math.floor(rnd(G) * 3), 0, 10), standing: 3, spouse: null, children: [], memories: [], used: [], modes: {}, fed: {}, mask: null, fear: null, talent: null, metMarks: [], back: [], kin: {}, free: false, asked: false, light: T.light, felt: [], met: 0, way: false, line: lineOf(G, mother, l.father === null ? null : G.souls[l.father]) };
     const L = G.life;
+    ['right', 'left'].forEach(k => { if (L.line[k]) p.groove[L.line[k].d] = clamp(p.groove[L.line[k].d] + T.line, 0, 100); });
     if (last) {
       const worst = G.deeds.filter(d => d.life === last.life && isHarm(d.kind) && (d.by === 0 || d.to === 0)).sort((a, b) => b.w - a.w || b.id - a.id)[0];
       if (worst) L.fear = { d: DESIRE_OF[worst.kind], kind: worst.kind, mine: worst.by === 0, deed: worst.id };
@@ -548,6 +666,25 @@
     }
     G.birth = { why: l.why, d: l.d, m: l.m, father: l.father, house: l.house, picked: i, weather: Math.floor(rnd(G) * V.story.weather.length), surfaced: last ? last.surfaced : null };
     G.phase = 'birth'; G.lights = null;
+    return G;
+  };
+
+  // Your mother's people stand at your right shoulder, your father's at your left. You take their wanting for your own.
+  function lineOf(G, mother, father) {
+    const back = s => {
+      if (!s) return null;
+      const up = s.sex === 'f' ? s.mother : s.father || s.mother, b = up && G.souls[+up.split('.')[0]].bodies[+up.split('.')[1]];
+      return { d: topDesire(s), name: b ? b.name : s.name, quiet: false };
+    };
+    return { right: back(mother), left: back(father) };
+  }
+
+  // a game saved before the dead could stay
+  V.upgrade = function (G) {
+    G.trace = G.trace || {}; G.eased = G.eased || [];
+    for (let i = G.souls.length; i < T.souls; i++) G.souls.push(newSoul(G, i));      // new people, on their way
+    const L = G.life;
+    if (L && L.light === undefined) Object.assign(L, { light: T.light, felt: [], met: 0, way: false, line: { right: null, left: null } });
     return G;
   };
 

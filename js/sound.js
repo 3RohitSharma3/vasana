@@ -28,6 +28,18 @@
     } catch (e) { S.on = false; }
     return S.on;
   };
+  S.clap = function () {                  // two palms, and the room they are in
+    if (!S.on) return;
+    const n = ctx.currentTime, len = Math.floor(ctx.sampleRate * .16), b = ctx.createBuffer(1, len, ctx.sampleRate), a = b.getChannelData(0);
+    for (let i = 0; i < len; i++) a[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * .14));
+    const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = b; f.type = 'bandpass'; f.frequency.value = 1250; f.Q.value = .9; g.gain.value = .5;
+    s.connect(f); f.connect(g); g.connect(out); s.start(n);
+  };
+  S.hum = function (sec) {                // one long breath out
+    if (!S.on) return;
+    const n = ctx.currentTime, g = ctx.createGain(); g.gain.setValueAtTime(0, n); g.gain.linearRampToValueAtTime(.13, n + .9); g.gain.linearRampToValueAtTime(.0001, n + sec); g.connect(out);
+    [1, 1.5, 2].forEach((m, i) => { const o = ctx.createOscillator(), v = ctx.createGain(); o.type = 'sine'; o.frequency.value = floor * 1.25 * m; v.gain.value = [1, .3, .18][i]; o.connect(v); v.connect(g); o.start(n); o.stop(n + sec + .1); });
+  };
   S.stop = function () { S.on = false; clearTimeout(timer); if (ctx) { out.gain.cancelScheduledValues(ctx.currentTime); out.gain.setTargetAtTime(0, ctx.currentTime, .15); } };
   S.mind = function (n) { noise = Math.max(0, Math.min(1, n)); if (ctx) drone.gain.setTargetAtTime(noise < .03 ? .012 : .03 + .05 * noise, ctx.currentTime, 1.2); };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
